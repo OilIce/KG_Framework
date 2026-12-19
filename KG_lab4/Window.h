@@ -29,7 +29,15 @@ class Window {
                              windowRect.bottom - windowRect.top, nullptr,
                              nullptr, instance, this);
 
-    return m_hwnd != nullptr;
+    if (!m_hwnd) return false;
+
+    if (!m_input.Initialize(m_hwnd)) {
+      DestroyWindow(m_hwnd);
+      m_hwnd = nullptr;
+      return false;
+    }
+
+    return true;
   }
 
   void Show(int showCommand) const {
@@ -71,7 +79,7 @@ class Window {
 
   LRESULT HandleMessage(HWND hwnd, UINT message, WPARAM wParam,
                         LPARAM lParam) noexcept {
-    m_input.ProcessMessage(message, wParam);
+    m_input.ProcessMessage(hwnd, message, wParam, lParam);
 
     switch (message) {
       case WM_DESTROY:
